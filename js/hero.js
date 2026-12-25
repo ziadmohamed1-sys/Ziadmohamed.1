@@ -18,33 +18,83 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------- name: fit both words into their halves ---------------- */
+  /* The fit is measured against what is actually on screen, not against a
+     guess about the font. It runs again whenever the font arrives late, the
+     hero is resized, or the viewport changes, and a final pass shrinks the
+     word if it still ends past the frame. That keeps the last name inside the
+     frame at every width, whatever the font does. */
+  let fitW = 0;
+  let fitH = 0;
+
   function fitName() {
     if (!first || !last) return;
     const W = hero.clientWidth;
     const H = hero.clientHeight;
+    if (!W || !H) return;
     const mobile = W < 760;
     const gutter = Math.min(80, Math.max(20, W * 0.05));
-    const offA = H * (mobile ? 0.0 : 0.165);
-    const offB = H * (mobile ? 0.0 : 0.165);
+    const offA = H * (mobile ? 0 : 0.165);
+    const offB = H * (mobile ? 0 : 0.165);
     const maxSize = mobile ? Math.min(W * 0.34, H * 0.13, 120) : Math.min(W * 0.16, H * 0.225, 176);
-
-    hero.style.setProperty('--size', '100px');
-    const wA = first.getBoundingClientRect().width || 1;
-    const wB = last.getBoundingClientRect().width || 1;
     const availA = mobile ? W - 2 * gutter - 8 : W / 2 - offA - gutter - 6;
     const availB = mobile ? W - 2 * gutter - 8 : W / 2 - offB - gutter - 6;
-    const size = Math.max(
-      mobile ? 30 : 34,
-      Math.min(maxSize, (100 * availA) / wA, (100 * availB) / wB)
-    );
+
+    hero.style.setProperty('--size', '100px');
+    let size = 100;
+    for (let i = 0; i < 8; i++) {
+      const wA = first.getBoundingClientRect().width || 1;
+      const wB = last.getBoundingClientRect().width || 1;
+      const fit = Math.min((size * availA) / wA, (size * availB) / wB);
+      const next = Math.max(mobile ? 30 : 34, Math.min(maxSize, fit));
+      if (i > 0 && Math.abs(next - size) < 0.2) {
+        size = next;
+        hero.style.setProperty('--size', size.toFixed(2) + 'px');
+        break;
+      }
+      size = next;
+      hero.style.setProperty('--size', size.toFixed(2) + 'px');
+    }
+
+    /* last word: whatever the font did, it has to end inside the frame.
+       measured from the layout position, not the painted one, so the
+       entrance slide and the scroll state cannot fool it. */
+    const slack = mobile ? gutter : gutter + 6;
+    for (let i = 0; i < 5; i++) {
+      const wLast = last.getBoundingClientRect().width;
+      const frame = hero.getBoundingClientRect();
+      const left = mobile ? frame.left + (W - wLast) / 2 : frame.left + W / 2 + offB;
+      const over = left + wLast - (frame.right - slack);
+      if (over <= 0.5) break;
+      size = Math.max(mobile ? 26 : 30, size * ((wLast - over) / Math.max(1, wLast)));
+      hero.style.setProperty('--size', size.toFixed(2) + 'px');
+    }
+
     hero.style.setProperty('--size', size.toFixed(1) + 'px');
     hero.style.setProperty('--eye', (H * 0.285 - size * 0.12).toFixed(1) + 'px');
     hero.style.setProperty('--offA', offA.toFixed(1) + 'px');
     hero.style.setProperty('--offB', offB.toFixed(1) + 'px');
+    fitW = W;
+    fitH = H;
   }
+
+  function refit() {
+    if (hero.clientWidth !== fitW || hero.clientHeight !== fitH) fitName();
+  }
+
   fitName();
   window.addEventListener('resize', fitName);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+  window.addEventListener('orientationchange', fitName);
+  window.addEventListener('load', fitName);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitName);
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(refit).observe(hero); } catch (e) {}
+  }
+  if (document.fonts) {
+    document.fonts.ready.then(fitName).catch(function () {});
+    try { document.fonts.addEventListener('loadingdone', fitName); } catch (e) {}
+    try { document.fonts.load('750 100px "Hubot Sans"').then(fitName).catch(function () {}); } catch (e) {}
+  }
+  [400, 1200, 2600].forEach(function (t) { setTimeout(fitName, t); });
 
   /* ---------------- entrance ---------------- */
   let entered = false;
@@ -54,6 +104,10 @@
     hero.classList.add('is-in');
     onHeroScroll();
   }
+  /* the entrance must land even if the observer never fires: the words sit
+     shifted outward until is-in is set, so this is also what keeps the last
+     name from hanging outside the frame */
+  setTimeout(enter, 1600);
 
   /* ---------------- the portrait shader ---------------- */
   const VERT = `#version 300 es
