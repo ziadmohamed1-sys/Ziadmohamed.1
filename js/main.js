@@ -29,6 +29,24 @@
   const intro = document.getElementById('intro');
   const themed = Array.from(document.querySelectorAll('[data-nav]'));
 
+  /* ---------- work cards: the next card shades the one it covers ---------- */
+  const cards = Array.from(document.querySelectorAll('[data-card]'));
+
+  function shadeCards() {
+    cards.forEach((card, i) => {
+      const next = cards[i + 1];
+      if (!next) {
+        card.style.setProperty('--shade', '0');
+        return;
+      }
+      const a = card.getBoundingClientRect();
+      const b = next.getBoundingClientRect();
+      if (!a.height) return;
+      const covered = (a.top + a.height - b.top) / a.height;
+      card.style.setProperty('--shade', Math.max(0, Math.min(1, covered * 0.6)).toFixed(3));
+    });
+  }
+
   function onScroll() {
     const y = window.scrollY;
     const introH = intro ? intro.offsetHeight : 0;
@@ -41,13 +59,14 @@
       if (r.top <= probe && r.bottom >= probe) light = el.dataset.nav === 'light';
     });
     nav.classList.toggle('is-light', light);
+    shadeCards();
   }
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
 
   /* ---------- active nav link ---------- */
-  const sections = ['about', 'skills', 'work', 'education', 'certificates'].map((id) => document.getElementById(id)).filter(Boolean);
+  const sections = ['about', 'skills', 'work', 'education', 'certificates', 'contact'].map((id) => document.getElementById(id)).filter(Boolean);
   const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
 
   if ('IntersectionObserver' in window && sections.length) {

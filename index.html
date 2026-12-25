@@ -64,32 +64,26 @@
 <main>
 
 <!-- ============ HERO ============ -->
-<section class="hero" id="top" data-nav="light">
-  <div class="blobs" aria-hidden="true">
-    <span class="blob blob--1"></span>
-    <span class="blob blob--2"></span>
-    <span class="blob blob--3"></span>
-  </div>
-
+<section class="hero" id="top">
   <div class="hero-inner">
     <h1 class="hero-name">
-      <span class="hero-first reveal" style="--d:0ms">Ziad</span>
-      <span class="hero-photo reveal" style="--d:120ms">
-        <img src="assets/portrait.jpg" width="670" height="572" alt="Ziad Mohamed, standing in a suit on a street at night" fetchpriority="high" />
-      </span>
-      <span class="hero-last reveal" style="--d:60ms">Mohamed</span>
+      <span class="hero-word hero-first" data-text="Ziad">Ziad</span>
+      <span class="hero-word hero-last" data-text="Mohamed">Mohamed</span>
     </h1>
-
-    <div class="hero-foot">
-      <p class="hero-pitch reveal" style="--d:220ms">
-        Third-year networking and cybersecurity student at WE School for
-        Applied Technology. I build network labs, automate the response,
-        and keep the server up.
-      </p>
-      <div class="hero-actions reveal" style="--d:300ms">
-        <a class="btn btn--solid" href="#work">See my work</a>
-        <a class="btn btn--ghost" href="#contact">Get in touch</a>
-      </div>
+    <p class="hero-role" data-part="rest">Networking and cybersecurity</p>
+    <div class="hero-who" data-hero-who>
+      <img src="assets/hero-portrait.webp" width="820" height="1139" alt="Ziad Mohamed" fetchpriority="high" />
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <p class="hero-pitch" data-part="rest">
+      Third-year networking and cybersecurity student at WE School for
+      Applied Technology. I build network labs, automate the response,
+      and keep the server up.
+      <span class="hero-hint"><i></i>Move over the portrait</span>
+    </p>
+    <div class="hero-actions" data-part="rest">
+      <a class="btn btn--solid" href="#work">See my work</a>
+      <a class="btn btn--ghost" href="#contact">Get in touch</a>
     </div>
   </div>
 </section>
@@ -102,9 +96,12 @@
       I study networking and cybersecurity at WE School for Applied Technology.
       Most of what I know comes from building it: a GNS3 network I can attack on
       purpose, an Ubuntu server that has to stay up, and n8n workflows that watch
-      both. <span class="lede-dim">My capstone, SmartGuard, does the watching now. It
-      reads traffic, asks a person before it blocks anything, and restarts the
-      dashboard when it falls over.</span>
+      both.
+    </p>
+    <p class="lede-sub reveal" style="--d:140ms">
+      My capstone, SmartGuard, does the watching now. It reads traffic, asks a
+      person before it blocks anything, and restarts the dashboard when it falls
+      over.
     </p>
 
     <dl class="facts">
@@ -203,7 +200,7 @@
 </section>
 
 <!-- ============ WORK ============ -->
-<section class="section work" id="work" data-nav="light">
+<section class="section section--dark work" id="work">
   <div class="wrap wrap--wide">
     <div class="work-head">
       <p class="eyebrow reveal">Work</p>
@@ -215,7 +212,7 @@
   <div class="stack">
 
     <!-- CARD 1 -->
-    <article class="card card--violet" data-card>
+    <article class="card card--violet" data-card style="--i:0">
       <div class="card-top">
         <h3 class="card-name">SmartGuard</h3>
         <p class="card-kind">Capstone · 2026</p>
@@ -310,7 +307,7 @@
     </article>
 
     <!-- CARD 2 -->
-    <article class="card card--ink" data-card>
+    <article class="card card--ink" data-card style="--i:1">
       <div class="card-top">
         <h3 class="card-name">NetRecover</h3>
         <p class="card-kind">Self-healing network · 2025</p>
@@ -376,7 +373,7 @@
     </article>
 
     <!-- CARD 3 -->
-    <article class="card card--lilac" data-card>
+    <article class="card card--lilac" data-card style="--i:2">
       <div class="card-top">
         <h3 class="card-name">Smart Consumer Network</h3>
         <p class="card-kind">IoT monitor · 2025</p>
@@ -749,6 +746,7 @@
 { "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
 <script type="module" src="js/intro.js"></script>
+<script src="js/hero.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>
 </html>
