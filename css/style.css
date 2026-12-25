@@ -1737,7 +1737,7 @@ body::before {
   height: calc(var(--nav-h) + 48px);
   z-index: 70;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(8, 5, 15, 0.94) 0%, rgba(8, 5, 15, 0.9) 58%, rgba(8, 5, 15, 0.55) 82%, rgba(8, 5, 15, 0) 100%);
+  background: linear-gradient(180deg, rgba(8, 5, 15, 0.96) 0%, rgba(8, 5, 15, 0.95) 72%, rgba(8, 5, 15, 0.5) 88%, rgba(8, 5, 15, 0) 100%);
 }
 
 /* ---- work stack: 4fr text / 9fr media, fixed height, sticky, shade ---- */
