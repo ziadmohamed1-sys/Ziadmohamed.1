@@ -67,6 +67,7 @@ in vec2 vUv;
 out vec4 o;
 uniform sampler2D ph, ma, mk;
 uniform float W, g;
+uniform float BASE;
 uniform vec2 ctr, asp;
 
 float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -86,13 +87,29 @@ void main(){
   float m = texture(mk, u).r;
   float b = m - 0.4 - (N - 0.5) * 0.5;
   float on = step(0.001, W) * step(W, 0.999);
-  float M = max(1.0 - smoothstep(0.0, 0.02, a), smoothstep(0.0, 0.07, b));
+  float ring = 1.0 - smoothstep(0.0, 0.02, a);
+  float hover = smoothstep(0.0, 0.07, b);
+
+  /* the resting portrait is already treated: the machine plate is the base,
+     the ring and the pointer paint add the last of it on top */
+  float M = max(mix(BASE, 1.0, ring), hover);
 
   vec4 P = texture(ph, u);
   vec4 K = texture(ma, u);
+  float lv = dot(K.rgb, vec3(0.299, 0.587, 0.114));
   K.rgb *= 1.0 + g * 0.10 + m * 0.30;
+  /* hold the face's own detail: a touch of local contrast, no reshaping */
+  K.rgb = mix(vec3(lv), K.rgb, 1.16) * 1.03;
+  lv = dot(K.rgb, vec3(0.299, 0.587, 0.114));
 
   vec4 c = mix(P, K, M);
+
+  /* violet circuit seams, read off the machine plate, so they sit on the
+     face at rest as well as during the sweep */
+  float violet = clamp((K.b - K.g) * 2.2, 0.0, 1.0);
+  float seam = violet * smoothstep(0.26, 0.82, lv);
+  c.rgb += vec3(0.52, 0.30, 1.0) * seam * 0.34 * c.a;
+
   float e = exp(-abs(a) * 44.0) * on + exp(-abs(b) * 16.0) * smoothstep(0.04, 0.3, m);
   c.rgb += vec3(0.55, 0.33, 1.0) * e * c.a * 0.95 + vec3(0.35, 0.30, 0.40) * pow(e, 4.0) * c.a;
   o = c;
@@ -154,6 +171,7 @@ void main(){
       g: gl.getUniformLocation(prog, 'g'),
       ctr: gl.getUniformLocation(prog, 'ctr'),
       asp: gl.getUniformLocation(prog, 'asp'),
+      BASE: gl.getUniformLocation(prog, 'BASE'),
     };
 
     gl.enable(gl.BLEND);
@@ -203,6 +221,7 @@ void main(){
     gl.uniform1f(uni.g, glow);
     gl.uniform2f(uni.ctr, 0.5, 0.79);
     gl.uniform2f(uni.asp, who.clientWidth / Math.max(1, who.clientHeight), 1.0);
+    gl.uniform1f(uni.BASE, 0.88);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     dirty = false;
@@ -272,8 +291,9 @@ void main(){
   function boot() {
     if (!who || !canvas) return;
     if (!initGL()) {
-      // no WebGL: keep the still portrait, mark it as the fallback
+      // no WebGL: show the treated plate itself, mark it as the fallback
       who.classList.add('no-gl');
+      if (img) img.src = 'assets/hero-machine.webp';
       return;
     }
     const load = (src) =>
