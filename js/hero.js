@@ -423,10 +423,11 @@ void main(){
         if (who) who.style.transform = '';
         return;
       }
-      const out = 1 - Math.pow(1 - p, 2.2);
-      const split = out * 15;
-      if (first) first.style.transform = 'translateX(' + (-split).toFixed(2) + 'vw)';
-      if (last) last.style.transform = 'translateX(' + split.toFixed(2) + 'vw)';
+      /* the words keep their resting position: the frame edge is the limit of
+         the fit, so any outward drift would clip the last name on narrower
+         laptops. the portrait and the small print carry the scroll motion. */
+      if (first) first.style.transform = '';
+      if (last) last.style.transform = '';
       if (who) who.style.transform = 'translateX(-50%) scale(' + (1 + p * 0.04).toFixed(3) + ')';
       const fade = clamp01((p - 0.55) / 0.35);
       rest.forEach((el) => { el.style.opacity = String(1 - fade); });
